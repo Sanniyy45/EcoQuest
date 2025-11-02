@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>EcoQuest Ultimate v2</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+<style>
+:root{
+  --bg-1:#0c3b2e; --bg-2:#1a5e48; --text:#ffffff;
+  --acc-1:#4cd964; --acc-2:#5ac8fa; --danger:#ff5e57;
+  --ok:#29c4ff; --ok-glow:0 0 12px rgba(90,200,250,.9);
+  --res1:#3498db; --res2:#2c3e50; --tra1:#8e44ad; --tra2:#6c3483; --ene1:#f1c40f; --ene2:#e67e22;
+  --grass1:#3da35a; --grass2:#54c06a; --path1:#e1b382; --path2:#c89666; --water1:#3aa7db; --water2:#1b74b1; --forest1:#1b5e20; --forest2:#2e7d32; --shore:#a7e3ff;
+}
+*{box-sizing:border-box} body{margin:0;background:linear-gradient(135deg,var(--bg-1),var(--bg-2));color:var(--text);font-family:Poppins,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+/* Login */
+.login-wrap{min-height:100vh;display:grid;place-items:center;padding:20px}
+.login-card{width:min(560px,96vw);background:rgba(255,255,255,.06);border-radius:24px;padding:26px 22px;box-shadow:0 14px 40px rgba(0,0,0,.4);position:relative;overflow:hidden}
+.login-brand{display:flex;gap:10px;justify-content:center;align-items:center;margin-top:8px}
+.login-brand img{height:38px}
+.login-title{margin:10px 0 2px;text-align:center;font-weight:700;font-size:34px;background:linear-gradient(90deg,var(--acc-1),var(--acc-2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.login-sub{opacity:.95;text-align:center;margin-bottom:18px}
+label{display:block;margin:12px 0 6px;font-weight:600}
+.in, select{width:100%;padding:14px;border-radius:14px;border:0;background:rgba(0,0,0,.2);color:#fff}
+.row{display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:10px;flex-wrap:wrap}
+.link{color:#74e08a;cursor:pointer}
+.cta{margin-top:14px;width:100%;padding:14px;border:0;border-radius:999px;background:linear-gradient(90deg,var(--acc-1),var(--acc-2));color:#083a2e;font-weight:700;cursor:pointer;display:flex;justify-content:center;gap:10px;align-items:center}
+.err{color:#ffc2c2;margin-top:8px}
+/* Game Shell */
+.wrap{max-width:1200px;margin:18px auto;padding:14px;border-radius:20px;background:rgba(255,255,255,.05);box-shadow:0 10px 30px rgba(0,0,0,.3);display:none}
+header{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;background:rgba(0,0,0,.2);border-radius:14px}
+.brand{display:flex;align-items:center;gap:10px}
+.brand img{height:28px}
+.brand .txt{font-weight:700;font-size:22px;background:linear-gradient(90deg,var(--acc-1),var(--acc-2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hud{display:flex;gap:10px;flex-wrap:wrap}
+.btn{border:0;border-radius:999px;padding:10px 14px;display:inline-flex;gap:8px;align-items:center;font-weight:600;cursor:pointer;transition:.2s transform,.2s box-shadow}
+.btn:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(0,0,0,.25)}
+.btn-ghost{background:rgba(255,255,255,.12);color:#fff}
+.btn-grad{background:linear-gradient(90deg,var(--acc-1),var(--acc-2));color:#083a2e}
+.main{display:flex;gap:16px;margin-top:16px}
+.left{width:290px;background:rgba(0,0,0,.15);border-radius:14px;padding:14px}
+.section h3{margin:6px 0 10px;font-size:16px;color:var(--acc-1);display:flex;gap:8px;align-items:center}
+.grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.card{background:rgba(255,255,255,.1);border-radius:12px;padding:10px;text-align:center;cursor:pointer;transition:.2s transform,.2s background}
+.card:hover{transform:scale(1.05);background:rgba(76,217,100,.22)}
+.card i{font-size:22px;color:var(--acc-1)}
+.card small{display:block;margin-top:4px}
+.price{margin-top:4px;font-size:12px;opacity:.9}
+.proj{background:rgba(255,255,255,.08);border-radius:12px;padding:10px}
+.p-top{display:flex;justify-content:space-between;font-weight:600}
+.bar{height:10px;border-radius:999px;background:rgba(255,255,255,.18);margin-top:8px;overflow:hidden}
+.fill{height:100%;background:linear-gradient(90deg,var(--acc-2),var(--acc-1))}
+.mid{flex:1;display:flex;flex-direction:column;gap:14px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.stat{background:rgba(0,0,0,.2);border-radius:12px;padding:10px;display:flex;gap:10px;align-items:center}
+.stat i{color:var(--acc-1)}
+.stat .v{font-weight:700}
+.canvas{flex:1;background:rgba(0,0,0,.2);border-radius:14px;padding:10px;position:relative}
+.city{display:grid;gap:6px;height:520px;position:relative}
+.controls{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-top:10px}
+/* Restored bottom: left pills + right buttons */
+.pills{display:flex;gap:10px;flex-wrap:wrap}
+.pill{background:rgba(255,255,255,.1);padding:8px 12px;border-radius:999px;display:flex;gap:8px;align-items:center}
+.kpi{font-weight:700}.kpi.red{color:#ff6b6b}.kpi.blue{color:var(--ok);text-shadow:var(--ok-glow)}
+/* Tiles & terrain */
+.cell{background:rgba(255,255,255,.05);border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:.15s transform,.15s background,.2s box-shadow;image-rendering:pixelated;position:relative;overflow:hidden}
+.cell:hover{transform:translateY(-1px);box-shadow:0 6px 14px rgba(0,0,0,.22)}
+.terrain{position:absolute; inset:0; border-radius:8px; background-size:100% 100%}
+.ter-grass{background:linear-gradient(135deg, rgba(0,0,0,.06), rgba(255,255,255,.06)),repeating-linear-gradient(45deg, var(--grass1), var(--grass1) 6px, var(--grass2) 6px, var(--grass2) 12px);filter:saturate(1.05) contrast(1.05)}
+.ter-path{background:linear-gradient(135deg, rgba(255,255,255,.05), rgba(0,0,0,.05)),repeating-linear-gradient(90deg, var(--path1), var(--path1) 6px, var(--path2) 6px, var(--path2) 12px)}
+.ter-water{background:radial-gradient(circle at 30% 30%, var(--shore) 0 8%, transparent 9%),radial-gradient(circle at 70% 60%, var(--shore) 0 7%, transparent 8%),repeating-linear-gradient(135deg, var(--water1), var(--water1) 8px, var(--water2) 8px, var(--water2) 16px);box-shadow:inset 0 0 12px rgba(0,0,0,.25)}
+.ter-forest{background:radial-gradient(circle at 24% 22%, #2e8b57 0 8px, transparent 9px),radial-gradient(circle at 70% 60%, #2e8b57 0 7px, transparent 8px),repeating-linear-gradient(135deg, var(--forest1), var(--forest1) 6px, var(--forest2) 6px, var(--forest2) 12px)}
+.tile{width:100%;height:100%;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:22px;position:relative;opacity:.92}
+.tile::after{content:"";position:absolute;inset:0;border-radius:8px;box-shadow:0 0 8px rgba(255,255,255,.13) inset;pointer-events:none}
+.t-res{background:linear-gradient(135deg,var(--res1),var(--res2))}
+.t-tra{background:linear-gradient(135deg,var(--tra1),var(--tra2))}
+.t-ene{background:linear-gradient(135deg,var(--ene1),var(--ene2))}
+.tile i{font-size:24px;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.35),0 0 10px rgba(255,255,255,.25);filter:drop-shadow(0 0 8px rgba(255,255,255,.15))}
+/* Modals */
+.modal{position:fixed;inset:0;display:none;place-items:center;background:rgba(0,0,0,.8);z-index:1000}
+.modal.on{display:grid}
+.panel{width:min(980px,96vw);background:linear-gradient(135deg,var(--bg-2),var(--bg-1));border-radius:18px;overflow:hidden;box-shadow:0 14px 40px rgba(0,0,0,.55)}
+.ph{padding:14px 18px;border-bottom:1px solid rgba(255,255,255,.12);display:flex;justify-content:center;align-items:center;gap:8px}
+.ph small{opacity:.85}
+.pb{padding:16px;max-height:560px;overflow:auto}
+.pf{padding:12px;border-top:1px solid rgba(255,255,255,.12);display:flex;justify-content:center}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.field{background:rgba(255,255,255,.08);border-radius:12px;padding:12px}
+.note{opacity:.9;font-size:13px}
+/* Settings specific */
+#settingsModal .panel{max-height:680px}
+#themeSel, #fontSel, #langSel, #musicMode{background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.18)}
+.swatch{display:inline-flex;gap:6px;align-items:center}
+.swatch b{display:inline-block;width:18px;height:18px;border-radius:50%;box-shadow:0 0 0 2px rgba(0,0,0,.2) inset}
+/* Responsive */
+@media (max-width:980px){.two{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.city{height:65vh}}
+
+/* --- Quiz answers styling (requested) --- */
+#quizBody{display:grid;gap:12px}
+#quizBody p{margin-top:0}
+.answer{
+  appearance:none; border:0; cursor:pointer;
+  padding:14px 16px; border-radius:14px; font-weight:600;
+  background:linear-gradient(135deg,var(--bg-2),var(--bg-1)); color:var(--text);
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.12);
+  transition:transform .12s ease, box-shadow .18s ease, filter .18s ease, opacity .2s ease;
+  text-align:left;
+}
+.answer:hover{ transform:translateY(-1px); box-shadow:inset 0 0 0 2px rgba(255,255,255,.2), 0 8px 20px rgba(0,0,0,.28); }
+.answer.correct{
+  box-shadow:0 0 14px 2px rgba(0,255,120,.85), inset 0 0 0 2px rgba(0,255,120,.9);
+  filter:saturate(1.2) brightness(1.05);
+}
+.answer.wrong{
+  box-shadow:0 0 14px 2px rgba(255,60,60,.9), inset 0 0 0 2px rgba(255,60,60,.9);
+  filter:saturate(1.2) brightness(1.05);
+}
+
+</style>
+</head>
+<body>
+<!-- LOGIN -->
+<section id="login" class="login-wrap">
+  <div class="login-card">
+    <div class="login-brand">
+      <img src="logo.png" alt="EcoQuest" onerror="this.style.display='none'">
+    </div>
+    <div class="login-title">EcoQuest</div>
+    <p class="login-sub">Build a sustainable city and learn SDGs</p>
+    <form id="authForm">
+      <label>Username</label>
+      <input class="in" id="authUser" type="text" placeholder="Enter your username" required>
+      <label>Password</label>
+      <input class="in" id="authPass" type="password" placeholder="Enter your password" required>
+      <div id="signupOnly" style="display:none">
+        <label>Confirm Password</label>
+        <input class="in" id="authPass2" type="password" placeholder="Re-enter your password">
+      </div>
+      <div class="row">
+        <label class="remember"><input id="remember" type="checkbox"> Remember me</label>
+        <span class="link" id="forgotBtn">Forgot?</span>
+      </div>
+      <button class="cta" type="submit"><i class="fa-solid fa-play"></i> <span id="ctaText">Start Game</span></button>
+      <div class="err" id="authErr"></div>
+      <div class="row" style="justify-content:center;margin-top:10px">
+        <span id="swapText">Don’t have an account? <span class="link" id="swapLink">Sign up now</span></span>
+      </div>
+    </form>
+  </div>
+</section>
+
+<!-- GAME -->
+<div id="game" class="wrap">
+  <header>
+    <div class="brand">
+      <img src="logo.png" alt="logo" onerror="this.style.display='none'">
+      <div class="txt"><i class="fa-solid fa-leaf"></i> EcoQuest</div>
+    </div>
+    <div class="hud">
+      <button class="btn btn-ghost" id="coinsBtn"><i class="fa-solid fa-coins"></i> <span id="coins">1250</span></button>
+      <button class="btn btn-ghost" id="xpBtn"><i class="fa-solid fa-star"></i> Lv <span id="level">1</span> · <span id="xp">0</span>/<span id="xpNext">100</span></button>
+      <button class="btn btn-ghost" id="mayorBtn"><i class="fa-solid fa-user"></i> <span id="mayorName">Mayor</span></button>
+      <button class="btn btn-ghost" id="missionsBtn" title="📋 Earn extra rewards for daily goals!"><i class="fa-solid fa-flag-checkered"></i> Missions</button>
+      <button class="btn btn-ghost" id="settingsBtn"><i class="fa-solid fa-gear"></i> Settings</button>
+      <button class="btn btn-ghost" id="undoBtn" title="Undo"><i class="fa-solid fa-rotate-left"></i></button>
+      <button class="btn btn-ghost" id="redoBtn" title="Redo"><i class="fa-solid fa-rotate-right"></i></button>
+      <button class="btn btn-ghost" id="bulldozeBtn" title="Bulldoze/Sell"><i class="fa-solid fa-hammer"></i></button>
+      <button class="btn btn-grad" id="sdgBtn"><i class="fa-solid fa-trophy"></i> SDG Goals</button>
+      <button class="btn btn-ghost" id="logoutBtn"><i class="fa-solid fa-right-from-bracket"></i> Logout</button>
+    </div>
+  </header>
+
+  <div class="main">
+    <aside class="left">
+      <div class="section">
+        <h3><i class="fa-solid fa-building"></i> Buildings</h3>
+        <div class="grid-2" id="resGrid"></div>
+        <div class="grid-2" id="eneGrid" style="margin-top:10px"></div>
+        <div class="grid-2" id="traGrid" style="margin-top:10px"></div>
+      </div>
+      <div class="section">
+        <h3><i class="fa-solid fa-list-check"></i> Current Project</h3>
+        <div class="proj">
+          <div class="p-top"><span id="projName">Community Garden</span><span id="projPct" class="kpi blue">65%</span></div>
+          <div class="bar"><div class="fill" id="projFill" style="width:65%"></div></div>
+        </div>
+      </div>
+    </aside>
+
+    <section class="mid">
+      <div class="stats">
+        <div class="stat"><i class="fa-solid fa-users"></i><div><div>Citizens</div><div class="v" id="kpiCit">542</div></div></div>
+        <div class="stat"><i class="fa-solid fa-bolt"></i><div><div>Renewable</div><div class="v kpi blue" id="kpiRen">98%</div></div></div>
+        <div class="stat"><i class="fa-solid fa-recycle"></i><div><div>Recycling</div><div class="v kpi blue" id="kpiRec">87%</div></div></div>
+        <div class="stat"><i class="fa-solid fa-face-smile"></i><div><div>Happiness</div><div class="v kpi blue" id="kpiHap">92%</div></div></div>
+      </div>
+      <div class="canvas">
+        <div id="city" class="city"></div>
+        <canvas id="minimap" width="120" height="120" style="position:absolute;right:10px;top:10px;border-radius:10px;opacity:.95;box-shadow:0 6px 14px rgba(0,0,0,.3)"></canvas>
+      </div>
+      <!-- Restored bottom layout -->
+      <div class="controls">
+        <div class="pills">
+          <div class="pill" id="pillEnergy"><i class="fa-solid fa-sun"></i> Clean Energy: <b id="sdgEnergy">98%</b></div>
+          <div class="pill" id="pillWater"><i class="fa-solid fa-hand-holding-droplet"></i> Clean Water: <b id="sdgWater">95%</b></div>
+          <div class="pill" id="pillCity"><i class="fa-solid fa-city"></i> Sustainable Cities: <b id="sdgCity">87%</b></div>
+        </div>
+        <div class="foot-right">
+          <button class="btn btn-ghost" id="quizBtn"><i class="fa-solid fa-question"></i> SDG Quiz</button>
+          <button class="btn btn-grad" id="continueBtn"><i class="fa-solid fa-play"></i> Continue</button>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- SDG modal -->
+<div class="modal" id="sdgModal">
+  <div class="panel">
+    <div class="ph"><h2>SDG Progress & Achievements</h2></div>
+    <div class="pb">
+      <div class="two">
+        <div class="field">
+          <label>Overview</label>
+          <p class="note">Quiz score, buildings, and city stats contribute to SDGs. Hit milestones to earn badges.</p>
+          <div class="badge-row" id="badgeRow"></div>
+        </div>
+        <div class="field">
+          <label>By Goals</label>
+          <div class="grid-2" style="grid-template-columns:repeat(3,1fr)">
+            <div class="mission"><i class="fa-solid fa-bolt"></i>&nbsp; Clean Energy <b id="sdg1" style="margin-left:auto">0%</b></div>
+            <div class="mission"><i class="fa-solid fa-city"></i>&nbsp; Sustainable Cities <b id="sdg2" style="margin-left:auto">0%</b></div>
+            <div class="mission"><i class="fa-solid fa-recycle"></i>&nbsp; Responsible Consumption <b id="sdg3" style="margin-left:auto">0%</b></div>
+            <div class="mission"><i class="fa-solid fa-water"></i>&nbsp; Clean Water <b id="sdg4" style="margin-left:auto">0%</b></div>
+            <div class="mission"><i class="fa-solid fa-tree"></i>&nbsp; Life on Land <b id="sdg5" style="margin-left:auto">0%</b></div>
+            <div class="mission"><i class="fa-solid fa-seedling"></i>&nbsp; Climate Action <b id="sdg6" style="margin-left:auto">0%</b></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="pf"><button class="btn btn-grad" data-close="#sdgModal">Close</button></div>
+  </div>
+</div>
+
+<!-- Settings modal (balanced horizontal) -->
+<div class="modal" id="settingsModal">
+  <div class="panel">
+    <div class="ph"><h2>Settings & Manual</h2></div>
+    <div class="pb">
+      <div class="two">
+        <div class="field">
+          <label>Overall Volume</label>
+          <input type="range" id="vol" min="0" max="1" step="0.01" value="0.7">
+          <div class="note">Controls clicks, success, level-up, and music (limiter avoids crackles).</div>
+          <label style="margin-top:10px">Music Mode</label>
+          <select id="musicMode">
+            <option value="arcade">Arcade (Fun & Energized)</option>
+            <option value="electro">Electro</option>
+            <option value="chiptune">Chiptune</option>
+            <option value="chill">Chill</option>
+            <option value="lofi">Lo-Fi</option>
+          </select>
+          <div style="margin-top:8px">
+            <button class="btn btn-ghost" id="musicToggle"><i class="fa-solid fa-music"></i> Toggle Music</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>Theme Preset</label>
+          <select id="themeSel">
+            <option value="green">Green (Default)</option>
+            <option value="ocean">Ocean</option>
+            <option value="sunset">Sunset</option>
+            <option value="dark">Dark</option>
+            <option value="hc-dark">Bright Neon</option>
+            <option value="deuter">Color-Blind Green</option>
+            <option value="protan">Color-Blind Red</option>
+            <option value="tritan">Color-Blind Blue</option>
+            <option value="custom">Custom…</option>
+          </select>
+          <div class="note" style="margin-top:6px">
+            <span class="swatch"><b style="background:var(--acc-1)"></b><b style="background:var(--acc-2)"></b></span>
+            Colors preview your selection.
+          </div>
+          <div id="customColors" style="display:none;margin-top:8px" class="grid-2">
+            <div><label>Main A</label><input type="color" id="cA" value="#4cd964"></div>
+            <div><label>Main B</label><input type="color" id="cB" value="#5ac8fa"></div>
+            <div><label>Background</label><input type="color" id="cBg" value="#0c3b2e"></div>
+            <div><label>Background 2</label><input type="color" id="cBg2" value="#1a5e48"></div>
+            <div><label>Text</label><input type="color" id="cTx" value="#ffffff"></div>
+          </div>
+        </div>
+        <div class="field">
+          <label>Interface</label>
+          <div class="two" style="grid-template-columns:1fr 1fr">
+            <div><label>UI Scale</label><input type="range" id="uiScale" min="0.9" max="1.3" step="0.01" value="1.0"></div>
+            <div><label>Font</label>
+              <select id="fontSel">
+                <option value="Poppins">Default (Poppins)</option>
+                <option value="Atkinson">Atkinson Hyperlegible</option>
+              </select>
+            </div>
+          </div>
+          <label style="margin-top:8px">Language</label>
+          <select id="langSel">
+            <option value="en">English</option>
+            <option value="ms">Bahasa Melayu</option>
+            <option value="id">Bahasa Indonesia</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Backup</label>
+          <div class="row" style="gap:8px">
+            <button class="btn btn-ghost" id="exportBtn"><i class="fa-solid fa-file-export"></i> Export Save</button>
+            <label class="btn btn-grad" for="importFile"><i class="fa-solid fa-file-import"></i> Import Save</label>
+            <input type="file" id="importFile" accept="application/json" style="display:none">
+          </div>
+        </div>
+        <div class="field">
+          <label>Manual (How to Play)</label>
+          <ul class="note">
+            <li>Answer Quiz & place eco buildings to earn points and XP.</li>
+            <li>Click a building, then click a grid cell to place it.</li>
+            <li>Long-press a tile or use the hammer to remove it (50% refund).</li>
+            <li>Grid expands every 5 levels; colors shift at each level.</li>
+          </ul>
+          <label style="margin-top:8px">Edit Username</label>
+          <div class="row" style="gap:8px">
+            <input type="text" id="nameInput" class="in" placeholder="Enter new mayor name" style="flex:1">
+            <button class="btn btn-grad" id="saveName"><i class="fa-solid fa-save"></i> Save</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="pf"><button class="btn btn-grad" data-close="#settingsModal">Close</button></div>
+  </div>
+</div>
+
+<!-- Missions modal -->
+<div class="modal" id="missionsModal">
+  <div class="panel">
+    <div class="ph"><h2>📋 Missions & Daily</h2><small>Finish goals → claim coins + XP</small></div>
+    <div class="pb" id="missionsBody"></div>
+    <div class="pf"><button class="btn btn-grad" data-close="#missionsModal">Close</button></div>
+  </div>
+</div>
+
+<!-- Cleanliness modal -->
+<div class="modal" id="cleanModal">
+  <div class="panel">
+    <div class="ph"><h2>City Health Check</h2></div>
+    <div class="pb">
+      <p class="note" id="cleanMsg">Some parts of your city need attention.</p>
+      <div class="two">
+        <div class="field">
+          <label>Quick Actions</label>
+          <div class="row" style="gap:8px">
+            <button class="btn btn-grad" id="actClean"><i class="fa-solid fa-broom"></i> Auto Clean (60 pts)</button>
+            <button class="btn btn-ghost" id="actRecycle"><i class="fa-solid fa-recycle"></i> Recycling Drive (50 pts)</button>
+            <button class="btn btn-ghost" id="actLeaks"><i class="fa-solid fa-faucet-drip"></i> Fix Leaks (40 pts)</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>Tips</label>
+          <ul class="note" id="cleanTips"></ul>
+        </div>
+      </div>
+    </div>
+    <div class="pf"><button class="btn btn-grad" data-close="#cleanModal">Close</button></div>
+  </div>
+</div>
+
+<!-- Quiz modal -->
+<div class="modal" id="quizModal">
+  <div class="panel">
+    <div class="ph"><h2>SDG Quiz</h2></div>
+    <div class="pb" id="quizBody"></div>
+    <div class="pf"><button class="btn btn-grad" id="quizNext">Next</button></div>
+  </div>
+</div>
+
+<script>
+/* ===================== CONFIG ===================== */
+const API_BASE='https://ecoquest.myserver.com/ecoquest';
+const USE_SERVER=true;
+/* ===================== Helpers ===================== */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+function mod(sel,on){ const m=$(sel); if(!m) return; if(on){m.classList.add('on');} else m.classList.remove('on'); }
+function toast(msg){ const t=document.createElement('div'); t.textContent=msg; t.style.cssText='position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.85);padding:10px 14px;border-radius:10px;font-weight:600;z-index:2000;'; document.body.appendChild(t); setTimeout(()=>t.remove(),2200); }
+function setKPI(el,val){ el.textContent=(typeof val==='number' && el.id!=='kpiCit')?val+'%':val; el.classList.remove('red','blue'); const n=parseInt(val); if(!isNaN(n)){ if(n<50) el.classList.add('red'); else el.classList.add('blue'); } }
+/* ===================== Auth (server + fallback) ===================== */
+const DBKEY_USERS='eco_users_demo';
+const hash=s=>btoa(unescape(encodeURIComponent(s)));
+const Users={ getAll:()=>JSON.parse(localStorage.getItem(DBKEY_USERS)||'[]'), setAll:x=>localStorage.setItem(DBKEY_USERS,JSON.stringify(x)), find:u=>Users.getAll().find(x=>x.u.toLowerCase()===u.toLowerCase()), add:(u,p)=>{const a=Users.getAll();a.push({u,p:hash(p)});Users.setAll(a);} };
+let mode='login', currentUser=null;
+const authErr=$('#authErr'), authForm=$('#authForm'), authUser=$('#authUser'), authPass=$('#authPass'), authPass2=$('#authPass2'), signupOnly=$('#signupOnly'), swapLink=$('#swapLink'), swapText=$('#swapText'), ctaText=$('#ctaText');
+swapLink.onclick=()=>setMode('signup');
+function setMode(m){ mode=m; signupOnly.style.display=m==='signup'?'block':'none'; ctaText.textContent=m==='signup'?'Create & Start':'Start Game'; swapText.innerHTML=m==='signup'?'Already have an account? <span class="link" id="swapLink2">Log in</span>':'Don’t have an account? <span class="link" id="swapLink2">Sign up now</span>'; $('#swapLink2').onclick=()=>setMode(m==='signup'?'login':'signup'); }
+$('#forgotBtn').onclick=()=>alert('Demo reset only. If forgotten, create a new username.');
+async function api(path,data,method='POST'){ if(!USE_SERVER) throw new Error('offline'); const opts={method,credentials:'include',headers:{'Content-Type':'application/json'}}; if(data&&method!=='GET')opts.body=JSON.stringify(data); const r=await fetch(`${API_BASE}/${path}`,opts); const j=await r.json().catch(()=>({ok:false,error:'bad_json'})); if(!j.ok) throw new Error(j.error||('HTTP '+r.status)); return j;}
+async function register(u,p){ try{const r=await api('auth_register.php',{username:u,password:p}); return r.user;}catch(e){throw e;} }
+async function login(u,p){ try{const r=await api('auth_login.php',{username:u,password:p}); return r.user;}catch(e){throw e;} }
+authForm.addEventListener('submit',async (e)=>{
+  e.preventDefault(); authErr.textContent='';
+  const u=authUser.value.trim(), p=authPass.value;
+  if(!u||!p){authErr.textContent='Please fill in username and password.';return;}
+  try{
+    if(mode==='signup'){
+      if(p.length<4){authErr.textContent='Password at least 4 characters.';return;}
+      if(p!==authPass2.value){authErr.textContent='Passwords do not match.';return;}
+      try{ await register(u,p); }catch{ if(Users.find(u)){authErr.textContent='Username exists (offline).';return;} Users.add(u,p); }
+    }else{
+      try{ await login(u,p); }catch{ const rec=Users.find(u); if(!rec||rec.p!==hash(p)) throw new Error('Invalid credentials'); }
+    }
+    currentUser=u; if($('#remember').checked) localStorage.setItem('eco_last_user',u);
+    startGameFor(u);
+  }catch(err){ authErr.textContent=String(err.message||err); }
+});
+/* ===================== State ===================== */
+const store={ key:u=>`ecoquest@${u.toLowerCase()}`, get:u=>JSON.parse(localStorage.getItem(store.key(u))||'null'), set:(u,v)=>localStorage.setItem(store.key(u),JSON.stringify(v)) };
+const defaultState=(name)=>({ coins:1250,xp:0,level:1,gridSize:8,name:name||'Mayor',cells:[],terrain:[],sdg:{energy:98,water:95,city:87,quizScore:0},clean:85,badges:[],volume:0.7,theme:'green',musicOn:true,musicMode:'arcade',custom:{a:'#4cd964',b:'#5ac8fa',bg:'#0c3b2e',bg2:'#1a5e48',tx:'#ffffff'},projectPct:65 });
+let state=null;
+/* ===================== Theme ===================== */
+function applyTheme(){ const r=document.documentElement.style, t=state.theme, c=state.custom; const set=(a,b)=>r.setProperty(a,b); const P=t==='custom'?{bg1:c.bg,bg2:c.bg2,a:c.a,b:c.b,tx:c.tx}:{ green:{bg1:'#0c3b2e',bg2:'#1a5e48',a:'#4cd964',b:'#5ac8fa',tx:'#ffffff'}, ocean:{bg1:'#052036',bg2:'#0a4f6f',a:'#46d3ff',b:'#57ffa1',tx:'#eaffff'}, sunset:{bg1:'#41172b',bg2:'#9b2d2d',a:'#ff9a76',b:'#ffd56b',tx:'#fff9f2'}, dark:{bg1:'#0c0f14',bg2:'#171b22',a:'#6ee7b7',b:'#93c5fd',tx:'#e6edf3'}, 'hc-dark':{bg1:'#000',bg2:'#111',a:'#00ff88',b:'#00b7ff',tx:'#fff'}, deuter:{bg1:'#0c1720',bg2:'#123044',a:'#f6bd60',b:'#84a59d',tx:'#ffffff'}, protan:{bg1:'#091a1b',bg2:'#15373c',a:'#ffd166',b:'#06d6a0',tx:'#ffffff'}, tritan:{bg1:'#1f1428',bg2:'#2c1c3a',a:'#ffd166',b:'#8ecae6',tx:'#ffffff'} }[t]; set('--bg-1',P.bg1); set('--bg-2',P.bg2); set('--text',P.tx); set('--acc-1',P.a); set('--acc-2',P.b);}
+/* ===================== Audio (boot on any gesture + limiter) ===================== */
+const AudioCtx=window.AudioContext||window.webkitAudioContext; let ctx,masterGain,musicGain,percGain,bassGain,comp,lpf; let loops=[];
+function audioBoot(){ if(ctx) return; ctx=new AudioCtx({latencyHint:'interactive'}); masterGain=ctx.createGain(); musicGain=ctx.createGain(); percGain=ctx.createGain(); bassGain=ctx.createGain(); comp=ctx.createDynamicsCompressor(); comp.threshold.value=-18; comp.knee.value=28; comp.ratio.value=14; comp.attack.value=0.0025; comp.release.value=0.22; lpf=ctx.createBiquadFilter(); lpf.type='lowpass'; lpf.frequency.value=14000; lpf.Q.value=0.7; musicGain.connect(lpf); percGain.connect(lpf); bassGain.connect(lpf); lpf.connect(comp); comp.connect(masterGain); masterGain.connect(ctx.destination); masterGain.gain.value=state.volume||0.7; startMusic(); }
+['click','touchstart','keydown'].forEach(ev=>document.addEventListener(ev,()=>{ if(!ctx) audioBoot(); },{once:true,passive:true}));
+function sBeep(f=760,d=0.05,t='triangle',v=0.35, bus=percGain){ if(!ctx) return; const o=ctx.createOscillator(), g=ctx.createGain(); o.type=t; o.frequency.value=f; g.gain.value=v; o.connect(g); g.connect(bus); o.start(); g.gain.exponentialRampToValueAtTime(0.0001,ctx.currentTime+d); o.stop(ctx.currentTime+d); }
+const sClick=()=>sBeep(760,0.05,'triangle',0.35); const sBad=()=>{sBeep(220,0.09,'sawtooth',0.4); setTimeout(()=>sBeep(160,0.10,'sawtooth',0.35),70);} ; const sGood=()=>{sBeep(880,0.07,'triangle',0.4); setTimeout(()=>sBeep(1180,0.08,'triangle',0.4),80);} ; const sLevel=()=>{[523,659,784,988,1318].forEach((f,i)=>setTimeout(()=>sBeep(f,0.09,'square',0.42),i*85)); setTimeout(()=>sBeep(1760,0.12,'sine',0.38),420);}
+const sWrongAlt=()=>{ sBeep(200,0.08,'sawtooth',0.42); setTimeout(()=>sBeep(140,0.10,'sawtooth',0.36),70); setTimeout(()=>sBeep(120,0.09,'triangle',0.28),140); };
+
+function clearLoops(){ loops.forEach(id=>clearTimeout(id)); loops=[]; }
+function startMusic(){ if(!ctx) return; clearLoops(); const mode=state.musicMode||'arcade'; const base=(state.musicOn?state.volume:0)||0; musicGain.gain.value=base*0.28; percGain.gain.value=base*0.18; bassGain.gain.value=base*0.16;
+  const chord=(freqs,period=6000,type='sine',gain=0.1)=>{ const tick=()=>{ freqs.forEach(freqSet=>{ (Array.isArray(freqSet)?freqSet:[freqSet]).forEach(f=>{ const o=ctx.createOscillator(), g=ctx.createGain(); o.type=type; o.frequency.value=f; g.gain.value=0.0001; o.connect(g); g.connect(musicGain); o.start(); const now=ctx.currentTime; g.gain.linearRampToValueAtTime(gain,now+1.0); g.gain.linearRampToValueAtTime(0.0001,now+(period/1000)-0.4); setTimeout(()=>{try{o.stop();}catch{}},period); }); }); loops.push(setTimeout(tick,period)); }; tick(); };
+  const drum=(intv=520,baseF=740,type='square')=>{ const loop=()=>{ sBeep(baseF,0.12,type,0.18,percGain); loops.push(setTimeout(loop,intv)); }; loop(); };
+  const bass=(notes=[65,82,73,65],intv=900,type='sawtooth')=>{ let i=0; const loop=()=>{ sBeep(notes[i%notes.length],0.38,type,0.16,bassGain); i++; loops.push(setTimeout(loop,intv)); }; loop(); };
+  if(mode==='arcade'){ chord([[262,330,392],[294,371,440],[247,330,392],[262,349,440]],5200,'sine',0.10); drum(420,820,'square'); bass([65,82,73,65],820,'sawtooth'); }
+  if(mode==='electro'){ chord([[311,392,523],[349,440,587],[392,494,659]],4800,'triangle',0.11); drum(360,960,'square'); bass([55,73,92,110],760,'square'); }
+  if(mode==='chiptune'){ chord([[262,330,392],[330,392,523]],3600,'square',0.12); drum(300,1200,'square'); bass([98,131,98,82],620,'square'); }
+  if(mode==='chill'){ chord([[262,330,392],[247,330,392]],8200,'sine',0.08); drum(720,420,'triangle'); bass([65,49],1450,'sine'); }
+  if(mode==='lofi'){ chord([[220,277,330],[208,262,311]],9000,'triangle',0.06); drum(820,250,'square'); bass([55,41],1600,'triangle'); }
+}
+/* ===================== Grid / Terrain ===================== */
+function gridCols(){return state.gridSize;} function xpForNext(lv){ if(lv>=100) return 999999; return Math.floor(100*Math.pow(lv,1.25)); }
+function maybeExpandGrid(){ const steps=Math.min(8,Math.floor((state.level||1)/5)); const size=8+steps*2; if(state.gridSize<size){ state.gridSize=size; generateTerrain(); } }
+function levelPaletteShift(){ const lv=state.level||1; const shift=(lv*17)%360; const r=document.documentElement.style; function toHex(h,s,l){ s/=100; l/=100; const c=(1-Math.abs(2*l-1))*s, x=c*(1-Math.abs((h/60)%2-1)), m=l-c/2; let [R,G,B]=[0,0,0]; if(0<=h&&h<60)[R,G,B]=[c,x,0]; else if(60<=h&&h<120)[R,G,B]=[x,c,0]; else if(120<=h&&h<180)[R,G,B]=[0,c,x]; else if(180<=h&&h<240)[R,G,B]=[0,x,c]; else if(240<=h&&h<300)[R,G,B]=[x,0,c]; else [R,G,B]=[c,0,x]; const to=v=>('#'+Math.round((v+m)*255).toString(16).padStart(2,'0')); return to(R)+to(G)+to(B);} r.setProperty('--res1',toHex((210+shift)%360,70,55)); r.setProperty('--res2',toHex((210+shift+20)%360,35,28)); r.setProperty('--tra1',toHex((280+shift)%360,55,55)); r.setProperty('--tra2',toHex((280+shift+20)%360,45,35)); r.setProperty('--ene1',toHex((45+shift)%360,85,55)); r.setProperty('--ene2',toHex((20+shift)%360,80,50)); renderGrid(); }
+function terrainClass(code){ if(code==='water') return 'ter-water'; if(code==='path') return 'ter-path'; if(code==='forest') return 'ter-forest'; return 'ter-grass'; }
+function generateTerrain(){ const N=state.gridSize, total=N*N; const arr=new Array(total).fill('grass'); for(let r=0;r<N;r++){ for(let c=0;c<N;c++){ const i=r*N+c; const edge=Math.min(r,c,N-1-r,N-1-c); if(edge===0&&Math.random()<0.35)arr[i]='water'; if(edge===1&&Math.random()<0.15)arr[i]='water'; if(Math.random()<0.02)arr[i]='water'; if(Math.random()<0.06)arr[i]='forest'; } } let pr=Math.floor(N/2), pc=0; for(let step=0; step<N*1.5; step++){ arr[pr*N+pc]='path'; if(Math.random()<0.5) pr+= (Math.random()<0.5?-1:1); else pc+=1; pr=Math.max(0,Math.min(N-1,pr)); pc=Math.max(0,Math.min(N-1,pc)); } state.terrain=arr; save(); }
+function renderGrid(){ const city=$('#city'); city.style.gridTemplateColumns=`repeat(${gridCols()},1fr)`; city.style.gridTemplateRows=`repeat(${gridCols()},1fr)`; const total=state.gridSize*state.gridSize; if(state.cells.length<total){state.cells.length=total;} if(state.terrain.length!==total) generateTerrain(); city.innerHTML=''; for(let i=0;i<total;i++){ const cell=document.createElement('div'); cell.className='cell'; const t=document.createElement('div'); t.className='terrain '+terrainClass(state.terrain[i]||'grass'); cell.appendChild(t); const data=state.cells[i]; if(data){ const tile=document.createElement('div'); tile.className='tile '+(data.type==='res'?'t-res':data.type==='tra'?'t-tra':'t-ene'); tile.innerHTML=`<i class="fa-solid ${data.icon||'fa-leaf'}"></i>`; cell.appendChild(tile);} cell.addEventListener('click',()=>{ if(bulldozeMode){ bulldozeAt(i); return;} placeSelected(i); }); let lpTimer=null; cell.addEventListener('touchstart',()=>{ lpTimer=setTimeout(()=>{ if(state.cells[i]) bulldozeAt(i); },600); },{passive:true}); cell.addEventListener('touchend',()=>{ clearTimeout(lpTimer); },{passive:true}); city.appendChild(cell);} drawMinimap(); }
+/* Minimap */
+function drawMinimap(){ const N=state.gridSize, cv=$('#minimap'), c=cv.getContext('2d'); const s=Math.floor(Math.min(cv.width,cv.height)/N); c.clearRect(0,0,cv.width,cv.height); for(let r=0;r<N;r++){ for(let col=0;col<N;col++){ const i=r*N+col, t=state.terrain[i]||'grass'; c.fillStyle=t==='water'?'#3aa7db':t==='path'?'#c89666':t==='forest'?'#1b5e20':'#54c06a'; c.fillRect(col*s,r*s,s-1,s-1); if(state.cells[i]){ const tp=state.cells[i].type; c.fillStyle=tp==='ene'?'#ffd166':tp==='tra'?'#a78bfa':'#7cc6ff'; c.fillRect(col*s+Math.floor(s/4),r*s+Math.floor(s/4),Math.ceil(s/2),Math.ceil(s/2)); } } } }
+/* ===================== Buildings (kid/fantasy) ===================== */
+const RES=[['Eco House',90,'fa-house'],['Green Apartment',130,'fa-building'],['Treehouse',70,'fa-tree'],['Smart Home',150,'fa-house-signal'],['Eco Tower',210,'fa-city'],['Tiny Home Village',110,'fa-house-chimney-window'],['Eco School',160,'fa-school'],['Community Park',120,'fa-tree-city']];
+const ENE=[['Solar Farm',270,'fa-solar-panel'],['Wind Turbine',250,'fa-wind'],['Hydro Plant',290,'fa-water'],['Fusion Lab',350,'fa-atom'],['Battery Hub',240,'fa-battery-full'],['Solar Rooftops',220,'fa-sun-plant'],['Geothermal Well',300,'fa-mountain-sun']];
+const TRA=[['Eco Bus',180,'fa-bus'],['Bike Share',140,'fa-bicycle'],['Electric Train',240,'fa-train'],['EV Station',160,'fa-charging-station'],['Electric Ferry',220,'fa-sailboat'],['City Tram',210,'fa-train-tram'],['Pedestrian Zone',90,'fa-person-walking']];
+function addCards(gridId, arr, type){ const wrap=$(gridId); wrap.innerHTML=''; arr.forEach(([name,price,icon])=>{ const d=document.createElement('div'); d.className='card buy'; d.dataset.type=type; d.dataset.name=name; d.dataset.price=price; d.dataset.icon=icon; d.innerHTML=`<i class="fa-solid ${icon}"></i><small>${name}</small><div class="price">${price} pts</div>`; d.onclick=()=>{audioBoot(); sClick(); selectedCard={type,name,price,icon}; $$('.buy').forEach(x=>x.style.outline=''); d.style.outline='3px solid var(--acc-2)';}; wrap.appendChild(d); });}
+addCards('#resGrid',RES,'res'); addCards('#eneGrid',ENE,'ene'); addCards('#traGrid',TRA,'tra');
+/* ===================== Build / Bulldoze ===================== */
+let selectedCard=null, bulldozeMode=false;
+$('#bulldozeBtn').onclick=()=>{ audioBoot(); sClick(); bulldozeMode=!bulldozeMode; document.body.classList.toggle('bulldoze',bulldozeMode); };
+function placeSelected(idx){ audioBoot(); if(!selectedCard){ sBad(); return; } if(state.cells[idx]){ sBad(); return; } if(state.terrain[idx]==='water'){ sBad(); alert('Cannot place on water.'); return; } if(state.coins<selectedCard.price){ sBad(); alert('Not enough points!'); return; } pushHistory(); state.coins-=selectedCard.price; state.cells[idx]={type:selectedCard.type,icon:selectedCard.icon,name:selectedCard.name}; const reward=selectedCard.type==='ene'?28:selectedCard.type==='tra'?22:15; gainXP(reward); if(selectedCard.type==='ene') state.sdg.energy=Math.min(100,state.sdg.energy+2); if(selectedCard.type==='tra') state.sdg.city=Math.min(100,state.sdg.city+2); state.projectPct=Math.min(100,state.projectPct+2); state.clean=Math.min(100,state.clean+(selectedCard.type==='res'?1:2)); save(); refreshHUD(); renderGrid(); sGood(); /* saveCloud skipped in single-file */ }
+function bulldozeAt(idx){ const item=state.cells[idx]; if(!item){ sBad(); return; } pushHistory(); const priceMap=Object.fromEntries([...RES,...ENE,...TRA].map(([n,p])=>[n,p])); const refund=Math.floor((priceMap[item.name]||120)*0.5); state.coins+=refund; state.cells[idx]=null; state.projectPct=Math.max(0,state.projectPct-1); state.clean=Math.max(0,state.clean-1); save(); renderGrid(); refreshHUD(); sGood(); }
+/* ===================== History (Undo/Redo) ===================== */
+const MAXH=20; let hist=[],future=[]; function snapshot(){return JSON.stringify({cells:state.cells,coins:state.coins,xp:state.xp,level:state.level,sdg:state.sdg,gridSize:state.gridSize,terrain:state.terrain,projectPct:state.projectPct,clean:state.clean});} function loadSnap(s){try{Object.assign(state,JSON.parse(s));}catch{}}
+function pushHistory(){ hist.push(snapshot()); if(hist.length>MAXH) hist.shift(); future.length=0; }
+$('#undoBtn').onclick=()=>{audioBoot(); sClick(); if(!hist.length)return; future.push(snapshot()); const last=hist.pop(); loadSnap(last); renderGrid(); refreshHUD(); save(); };
+$('#redoBtn').onclick=()=>{audioBoot(); sClick(); if(!future.length)return; hist.push(snapshot()); const next=future.pop(); loadSnap(next); renderGrid(); refreshHUD(); save(); };
+/* ===================== HUD / KPI / Badges ===================== */
+function save(){ store.set(currentUser,state); }
+function refreshHUD(){ $('#coins').textContent=state.coins; $('#level').textContent=state.level; $('#xp').textContent=state.xp; $('#xpNext').textContent=xpForNext(state.level); $('#mayorName').textContent=state.name; $('#sdgEnergy').textContent=state.sdg.energy+'%'; $('#sdgWater').textContent=state.sdg.water+'%'; $('#sdgCity').textContent=state.sdg.city+'%'; setKPI($('#kpiRen'),state.sdg.energy); setKPI($('#kpiRec'),state.sdg.city); setKPI($('#kpiHap'),Math.min(100,60+Math.floor(state.cells.filter(c=>c?.type==='res').length*2))); $('#kpiCit').textContent=500+state.cells.filter(c=>c?.type==='res').length*8; $('#projPct').textContent=state.projectPct+'%'; $('#projFill').style.width=state.projectPct+'%'; setKPI($('#projPct'),state.projectPct); updateBadges(); levelPaletteShift(); cleanlinessCheck(); }
+function gainXP(amount){ state.xp+=amount; while(state.xp>=xpForNext(state.level) && state.level<100){ state.xp-=xpForNext(state.level); state.level++; maybeExpandGrid(); sLevel(); toast('Level Up! Grid expands every 5 levels.'); } save(); }
+/* Badges */
+function updateBadges(){ const row=$('#badgeRow'); row.innerHTML=''; const rules=[ {id:'solar-master',label:'Solar Master',cond:()=>state.cells.filter(c=>c?.type==='ene').length>=5,icon:'fa-solar-panel'}, {id:'transport-hero',label:'Transport Hero',cond:()=>state.cells.filter(c=>c?.type==='tra').length>=5,icon:'fa-bus'}, {id:'eco-architect',label:'Eco Architect',cond:()=>state.cells.filter(Boolean).length>=20,icon:'fa-city'}, {id:'quiz-ace',label:'Quiz Ace',cond:()=>state.sdg.quizScore>=15,icon:'fa-circle-question'}, {id:'lvl10',label:'Level 10',cond:()=>state.level>=10,icon:'fa-star'} ]; rules.forEach(b=>{ if(b.cond()&&!state.badges.includes(b.id)){state.badges.push(b.id); save();} }); state.badges.forEach(id=>{ const r=rules.find(x=>x.id===id); if(r){ const el=document.createElement('div'); el.className='badge'; el.innerHTML=`<i class="fa-solid ${r.icon}"></i> ${r.label}`; row.appendChild(el);} }); $('#sdg1').textContent=state.sdg.energy+'%'; $('#sdg2').textContent=state.sdg.city+'%'; $('#sdg3').textContent=Math.min(100,40+Math.floor(state.cells.filter(c=>c?.type).length*1.2))+'%'; $('#sdg4').textContent=state.sdg.water+'%'; $('#sdg5').textContent=Math.min(100,30+state.cells.filter(c=>c?.type==='res').length)+'%'; $('#sdg6').textContent=Math.min(100,35+state.cells.filter(c=>c?.type==='ene').length*2)+'%'; }
+/* ===================== Cleanliness ===================== */
+function cleanlinessScore(){ const avg=(state.sdg.energy+state.sdg.water+state.sdg.city)/3; const total=state.gridSize*state.gridSize; const empty=state.cells.filter(x=>!x).length; const pressure=Math.min(20,Math.floor(empty/Math.max(1,total/5))); return Math.max(0,Math.floor(0.6*avg+0.4*state.clean)-Math.floor(pressure/2)); }
+function cleanlinessCheck(){ const score=cleanlinessScore(); if(score<55){ $('#cleanMsg').textContent=`Your city’s health is ${score}/100 — needs attention.`; $('#cleanTips').innerHTML=['Place more Energy/Transport buildings.','Use Programs (pills) for quick boosts.','Remove and rebuild smarter.','Answer Quiz for points & XP.'].map(t=>`<li>${t}</li>`).join(''); mod('#cleanModal',true); } }
+$('#actClean').onclick=()=>{ if(state.coins<60){ sBad(); alert('Need 60 pts for Auto Clean.'); return;} state.coins-=60; state.clean=Math.min(100,state.clean+12); gainXP(18); refreshHUD(); mod('#cleanModal',false); };
+$('#actRecycle').onclick=()=>{ if(state.coins<50){ sBad(); alert('Need 50 pts.'); return;} state.coins-=50; state.sdg.city=Math.min(100,state.sdg.city+3); state.clean=Math.min(100,state.clean+6); gainXP(16); refreshHUD(); mod('#cleanModal',false); };
+$('#actLeaks').onclick=()=>{ if(state.coins<40){ sBad(); alert('Need 40 pts.'); return;} state.coins-=40; state.sdg.water=Math.min(100,state.sdg.water+3); gainXP(14); refreshHUD(); mod('#cleanModal',false); };
+/* ===================== Programs (pills) ===================== */
+['pillEnergy','pillWater','pillCity'].forEach((id,idx)=>{ $('#'+id).style.cursor='pointer'; $('#'+id).onclick=()=>{ audioBoot(); sClick(); const boost=3; const cost=boost*20; if(state.coins<cost){ sBad(); alert('Not enough points.'); return;} state.coins-=cost; if(idx===0) state.sdg.energy=Math.min(100,state.sdg.energy+boost); if(idx===1) state.sdg.water=Math.min(100,state.sdg.water+boost); if(idx===2) state.sdg.city=Math.min(100,state.sdg.city+boost); gainXP(boost*8); refreshHUD(); }; });
+/* ===================== Quiz ===================== */
+const quizBank=[
+  {q:'What does SDG 7 focus on?',a:['Affordable & Clean Energy','Zero Hunger','Quality Education'],c:0},
+  {q:'Which transport is most eco-friendly for short trips?',a:['Bike','Diesel car','Helicopter'],c:0},
+  {q:'Turning off lights saves…',a:['Energy','Water','Plastic'],c:0},
+  {q:'Best place to throw plastic bottles?',a:['Recycling bin','River','Regular trash'],c:0},
+  {q:'Solar panels use energy from the…',a:['Sun','Wind','Waves'],c:0},
+  {q:'Public buses help by…',a:['Reducing cars','Adding traffic','Using more fuel'],c:0},
+  {q:'Leaky taps waste…',a:['Water','Paper','Metal'],c:0},
+  {q:'SDG 13 is about…',a:['Climate Action','Life Below Water','No Poverty'],c:0},
+  {q:'Composting is for…',a:['Food scraps','Glass','Metal'],c:0},
+  {q:'LED bulbs use…',a:['Less energy','More water','More oil'],c:0},
+  {q:'Movie: In “WALL-E” the lesson is…',a:['Reduce waste & care for Earth','Use more plastics','Ignore recycling'],c:0},
+  {q:'Cartoon: The Lorax says…',a:['Speak for the trees','Cut them faster','Plastic is forever'],c:0},
+  {q:'Which habit cuts carbon at home?',a:['Efficient AC use','Leaving TV on','Boiling water with no lid'],c:0},
+  {q:'Mangroves protect coasts by…',a:['Reducing wave energy','Adding storms','Producing coal'],c:0},
+  {q:'Fast fashion impact can be reduced by…',a:['Buying durable clothes','Throwing more','Always washing hot'],c:0}
+];
+let qi=0,correctInSession=0;
+function shuffle(arr){ const a=arr.map((v,i)=>({v,i})); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]];} return a; }
+function showQuiz(){ const q=quizBank[qi%quizBank.length]; const body=$('#quizBody'); body.innerHTML=''; const p=document.createElement('p'); p.style.fontWeight='700'; p.textContent=q.q; body.appendChild(p); shuffle(q.a).forEach(({v,i:origIdx})=>{ const btn=document.createElement('button'); btn.className='answer'; btn.innerHTML=`<i class="fa-regular fa-circle"></i> ${v}`; btn.onclick=()=>{ 
+  audioBoot(); 
+  const correct=(origIdx===q.c); 
+  if(correct){ 
+    sGood(); 
+    btn.classList.add('correct'); 
+    btn.style.textShadow='0 0 8px rgba(0,255,120,.9)';
+    state.coins+=85; gainXP(28); correctInSession++; 
+  } else { 
+    sWrongAlt(); 
+    btn.classList.add('wrong'); 
+    btn.style.textShadow='0 0 8px rgba(255,60,60,.9)';
+    state.coins=Math.max(0,state.coins-8); 
+  } 
+  $$('#quizBody .answer').forEach(b=>{ b.disabled=true; if(b!==btn)b.style.opacity=.7; }); 
+  $('#quizNext').disabled=false; save(); refreshHUD(); 
+}; body.appendChild(btn); }); $('#quizNext').disabled=true; }
+$('#quizBtn').onclick=()=>{ audioBoot(); sClick(); qi++; showQuiz(); mod('#quizModal',true); };
+$('#quizNext').onclick=()=>{ sClick(); if(correctInSession>0){ state.sdg.quizScore+=correctInSession; correctInSession=0; updateBadges(); save(); } qi++; showQuiz(); };
+/* ===================== Missions & Daily (fix open) ===================== */
+const coreMissions=[ {id:'core_lv10',title:'Reach Level 10',reward:200,xp:60,done:()=>state.level>=10}, {id:'core_badges5',title:'Earn 5 badges',reward:220,xp:70,done:()=> (state.badges||[]).length>=5}, {id:'core_grid14',title:'Expand grid to 14x14',reward:240,xp:80,done:()=> state.gridSize>=14} ];
+let dailyFromServer=[];
+async function fetchDaily(){ try{ const r=await fetch(`${API_BASE}/missions.php`,{credentials:'include'}); const j=await r.json(); if(j.ok) dailyFromServer=j.daily||[]; }catch{ dailyFromServer=[ {id:'m_energy60',title:'Reach 60% Clean Energy',reward:150,xp:40}, {id:'m_water70',title:'Reach 70% Clean Water',reward:150,xp:40}, {id:'m_place10',title:'Place 10 Buildings',reward:120,xp:30} ]; } }
+function openMissions(){ const box=$('#missionsBody'); box.innerHTML=''; const sec1=document.createElement('div'); sec1.innerHTML=`<h3 style="margin-top:0">Daily Challenges</h3>`; (dailyFromServer||[]).forEach(m=>{ const row=document.createElement('div'); row.className='mission'; row.innerHTML=`<div>${m.title}</div><div><button class="btn btn-grad" data-claim="${m.id}">Claim</button></div>`; sec1.appendChild(row); }); const sec2=document.createElement('div'); sec2.innerHTML=`<h3>Core Missions</h3>`; coreMissions.forEach(m=>{ const ok=m.done(); const row=document.createElement('div'); row.className='mission'; row.innerHTML=`<div>${m.title} ${ok?'✅':''}</div><div><button class="btn btn-grad" ${ok?'':'disabled'} data-claim="${m.id}">${ok?'Claim':'Claimed'}</button></div>`; sec2.appendChild(row); }); box.append(sec1,sec2); $$('#missionsBody [data-claim]').forEach(b=>b.onclick=()=>claimMission(b.getAttribute('data-claim'))); mod('#missionsModal',true); }
+function claimMission(id){ const foundCore=coreMissions.find(x=>x.id===id); const foundDaily=(dailyFromServer||[]).find(x=>x.id===id); const g=foundCore||foundDaily; if(!g) return; state.coins+=g.reward; gainXP(g.xp||40); toast(`🎉 +${g.reward} pts, +${g.xp||40} XP`); refreshHUD(); }
+$('#missionsBtn').onclick=()=>{ audioBoot(); sClick(); fetchDaily().then(openMissions); };
+/* ===================== Settings ===================== */
+$('#settingsBtn').onclick=()=>{ audioBoot(); sClick(); $('#vol').value=state.volume; $('#themeSel').value=state.theme; $('#nameInput').value=state.name; $('#musicMode').value=state.musicMode||'arcade'; showCustom(state.theme==='custom'); mod('#settingsModal',true); };
+$('#vol').oninput=e=>{ audioBoot(); state.volume=+e.target.value; if(masterGain) masterGain.gain.value=state.volume; save(); };
+$('#themeSel').onchange=e=>{ state.theme=e.target.value; showCustom(state.theme==='custom'); applyTheme(); levelPaletteShift(); save(); };
+function showCustom(show){ $('#customColors').style.display=show?'grid':'none'; if(show){ $('#cA').value=state.custom.a; $('#cB').value=state.custom.b; $('#cBg').value=state.custom.bg; $('#cBg2').value=state.custom.bg2; $('#cTx').value=state.custom.tx; } }
+['#cA','#cB','#cBg','#cBg2','#cTx'].forEach(id=>{ const el=document.querySelector(id); if(el) el.addEventListener('input',()=>{ state.custom={a:$('#cA').value,b:$('#cB').value,bg:$('#cBg').value,bg2:$('#cBg2').value,tx:$('#cTx').value}; applyTheme(); levelPaletteShift(); save(); });});
+$('#musicMode').onchange=e=>{ state.musicMode=e.target.value; save(); clearLoops(); startMusic(); };
+$('#musicToggle').onclick=()=>{ audioBoot(); state.musicOn=!state.musicOn; save(); clearLoops(); if(state.musicOn) startMusic(); };
+$('#uiScale').oninput=e=>{ document.documentElement.style.setProperty('font-size',(parseFloat(e.target.value)*16)+'px'); };
+$('#fontSel').onchange=e=>{ const val=e.target.value; if(val==='Atkinson'){ const link=document.createElement('link'); link.href='https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap'; link.rel='stylesheet'; document.head.appendChild(link); document.body.style.fontFamily='"Atkinson Hyperlegible", Poppins, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif'; } else { document.body.style.fontFamily='Poppins, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif'; } };
+$('#saveName').onclick=()=>{ const v=$('#nameInput').value.trim(); if(!v){ sBad(); return;} state.name=v; save(); refreshHUD(); sGood(); };
+$('#exportBtn').onclick=()=>{ const blob=new Blob([JSON.stringify({state,user:currentUser||'local'},null,2)],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='ecoquest-save.json'; a.click(); toast('Exported.'); };
+$('#importFile').onchange=async e=>{ const f=e.target.files[0]; if(!f) return; try{ const js=JSON.parse(await f.text()); if(!js.state) throw 0; state=js.state; renderGrid(); refreshHUD(); toast('Imported.'); }catch{ alert('Invalid file.'); } };
+$('#logoutBtn').onclick=()=>{ if(confirm('Logout and return to login screen?')){ clearLoops(); showGame(false);} };
+/* ===================== Continue Button ===================== */
+$('#continueBtn').onclick=()=>{ audioBoot(); sClick(); if(!confirm('Continue playing? (OK=Continue, Cancel=Settings)')) mod('#settingsModal',true); };
+/* ===================== SDG Modal ===================== */
+$('#sdgBtn').onclick=()=>{ audioBoot(); sClick(); updateBadges(); mod('#sdgModal',true); };
+$$('[data-close]').forEach(b=> b.addEventListener('click',()=>{ sClick(); mod(b.getAttribute('data-close'),false);} ));
+['#sdgModal','#settingsModal','#quizModal','#missionsModal','#cleanModal'].forEach(id=>$(id).addEventListener('click',e=>{ if(e.target===e.currentTarget) mod(id,false); }));
+/* ===================== Start ===================== */
+function showGame(on){ $('#game').style.display=on?'block':'none'; $('#login').style.display=on?'none':'grid'; }
+function startGameFor(user){ currentUser=user; state=store.get(user)||defaultState(user); applyTheme(); generateTerrain(); levelPaletteShift(); showGame(true); renderGrid(); refreshHUD(); $('#mayorName').textContent=state.name||user; fetchDaily(); }
+window.addEventListener('load',()=>{ const last=localStorage.getItem('eco_last_user'); if(last){ authUser.value=last; $('#remember').checked=true; } });
+</script>
+</body>
+</html>
